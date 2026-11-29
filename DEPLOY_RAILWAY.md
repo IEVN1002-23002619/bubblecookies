@@ -25,7 +25,7 @@ MYSQL_DATABASE=${{MySQL.MYSQLDATABASE}}
 
 4. En el servicio Flask, crea un dominio público HTTPS y configura el health check `/`.
 5. Para las imágenes cargadas desde el panel, añade un volumen persistente al servicio Flask con punto de montaje `/app/uploads`.
-6. Después de inicializar/importar el esquema de BubbleCookies en la base remota, establece `window.BUBBLECOOKIES_API_URL` en `angular/public/api-config.js` con el dominio HTTPS asignado y el sufijo `/api`. Publica el cambio para que GitHub Pages use ese API.
+6. En GitHub, abre **Settings → Secrets and variables → Actions → Variables** y crea `BUBBLECOOKIES_API_URL` con el dominio HTTPS del API y el sufijo `/api` (por ejemplo, `https://bubblecookies-api.up.railway.app/api`). Ejecuta de nuevo el workflow de Pages para que la PWA use el API.
 
 ## Migración de la base local
 
