@@ -1,0 +1,33 @@
+# Node / Angular
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Base local (contiene datos operativos) e imágenes cargadas por usuarios
+/bubblecookies_db.sql
+/flask/uploads/*
+!/flask/uploads/.gitkeep
+/angular/public/assets/uploads/*
+!/angular/public/assets/uploads/.gitkeep

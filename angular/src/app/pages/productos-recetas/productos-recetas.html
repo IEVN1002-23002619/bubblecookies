@@ -1,0 +1,352 @@
+
+<div class="space-y-5 text-[#805D49]">
+
+  <!-- ENCABEZADO -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="text-[10px] font-semibold tracking-[0.2em] text-[#C69C88]">
+        HECHO CON AMOR, GESTIONADO CON CUIDADO
+      </p>
+      <h2 class="mt-2 text-2xl font-bold">Productos y recetas.</h2>
+      <p class="mt-1 text-sm text-[#A98B79]">
+        Todo lo que necesitas para seguir horneando felicidad.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" (click)="load()"
+        class="rounded-lg border border-[#EADBD0] bg-white px-4 py-2.5 text-sm hover:bg-[#F7EBE3]">
+        ↻ Actualizar datos
+      </button>
+
+      <button *ngIf="role !== 'cocinero'" type="button" (click)="nuevo()"
+        class="rounded-lg bg-[#8DC3ED] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#75B1DF]">
+        + Nuevo producto
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="message"
+    class="rounded-lg border border-[#BBDFF5] bg-[#EDF7FD] p-3 text-sm">
+    {{message}}
+  </div>
+
+  <!-- SELECTOR DE GALLETAS -->
+  <div class="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-5">
+    <button *ngFor="let p of products" type="button"
+      (click)="seleccionar(p)"
+      [ngClass]="selected?.id_producto === p.id_producto
+        ? 'border-[#8DC3ED] bg-[#EDF7FD]'
+        : 'border-[#EADBD0] bg-white hover:bg-[#FFF9F5]'"
+      class="flex min-h-20 items-center gap-3 rounded-lg border p-3 text-left transition">
+
+      <img [src]="p.imagen || '/assets/bubblecookies/cookies/bubble-choco.png'" [alt]="p.nombre" [style.backgroundColor]="colorProducto(p.color_hex)"
+        class="h-12 w-12 rounded-full object-cover"
+        (error)="imagenError($event)">
+
+      <span class="text-xs font-medium">{{p.nombre}}</span>
+    </button>
+  </div>
+
+  <!-- PRODUCTO SELECCIONADO Y SU RECETA -->
+  <div *ngIf="selected" class="grid gap-4 lg:grid-cols-5">
+
+    <!-- TARJETA DE GALLETA -->
+    <section class="rounded-xl p-6 text-center lg:col-span-2" [style.backgroundColor]="colorProducto(selected.color_hex)">
+
+      <img [src]="selected.imagen || '/assets/bubblecookies/cookies/bubble-choco.png'" [alt]="selected.nombre" [style.backgroundColor]="colorProducto(selected.color_hex)"
+        (error)="imagenError($event)"
+        class="mx-auto h-48 w-48 object-contain md:h-56 md:w-56">
+
+      <span class="mt-3 inline-block rounded-full bg-white px-3 py-1 text-xs text-[#C69C88]">
+        {{selected.etiqueta || 'La favorita'}}
+      </span>
+
+      <h3 class="mt-3 text-2xl font-bold">{{selected.nombre}}</h3>
+
+      <p class="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#A98B79]">
+        {{selected.descripcion}}
+      </p>
+
+      <p class="mt-6 text-2xl font-semibold">
+        {{selected.precio | currency:'MXN'}}
+        <span class="text-xs font-normal">/ unidad</span>
+      </p>
+
+      <div *ngIf="role !== 'cocinero'"
+        class="mt-6 flex justify-center gap-3">
+        <button type="button" (click)="editar(selected)"
+          class="rounded-lg bg-white px-4 py-2 text-sm hover:bg-[#F7EBE3]">
+          Editar producto
+        </button>
+
+        <button type="button" (click)="eliminar(selected)"
+          class="rounded-lg bg-[#F6D6DF] px-4 py-2 text-sm hover:bg-[#F0C2D0]">
+          Eliminar
+        </button>
+      </div>
+    </section>
+
+    <!-- TARJETA DE RECETA -->
+    <section class="overflow-hidden rounded-xl border border-[#EADBD0] bg-white lg:col-span-3">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EADBD0] p-5">
+        <div>
+          <h3 class="text-lg font-semibold">El secreto está en los detalles</h3>
+          <p class="mt-1 text-xs text-[#A98B79]">
+            {{recetaSeleccionada?.nombre || 'Receta artesanal'}}
+            · Rinde {{recetaSeleccionada?.unidades_por_lote || 12}} galletas
+          </p>
+        </div>
+
+        <span class="text-xl">♧</span>
+      </div>
+
+      <ng-container *ngIf="recetaSeleccionada as receta; else sinReceta">
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-[#FAF6F2] text-xs text-[#A98B79]">
+              <tr>
+                <th class="px-4 py-3 font-medium">Ingrediente</th>
+                <th class="px-4 py-3 font-medium">Consumo</th>
+                <th class="px-4 py-3 font-medium">Unidad</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let ing of receta.ingredientes || []"
+                class="border-t border-[#F0E7E0]">
+                <td class="px-4 py-3">
+                  {{nombreIngrediente(ing)}}
+                </td>
+                <td class="px-4 py-3">{{ing.cantidad}}</td>
+                <td class="px-4 py-3">{{ing.unidad}}</td>
+              </tr>
+
+              <tr *ngIf="!receta.ingredientes?.length">
+                <td colspan="3" class="px-4 py-5 text-center text-[#A98B79]">
+                  Esta receta todavía no tiene ingredientes disponibles.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-5">
+          <h4 class="mb-3 font-semibold">Preparación</h4>
+
+          <p class="whitespace-pre-line text-sm leading-7 text-[#A98B79]">
+            {{receta.instrucciones || 'Aún no se han registrado instrucciones.'}}
+          </p>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button type="button" (click)="editarReceta(receta)"
+              class="rounded-lg bg-[#8DC3ED] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#75B1DF]">
+              {{role === 'cocinero' ? 'Consultar receta' : 'Editar esta receta'}} →
+            </button>
+
+            <button *ngIf="role !== 'cocinero'" type="button"
+              (click)="eliminarReceta(receta)"
+              class="rounded-lg bg-[#F6D6DF] px-4 py-2.5 text-sm">
+              Eliminar receta
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-template #sinReceta>
+        <div class="p-6 text-center">
+          <p class="text-sm text-[#A98B79]">
+            Esta galleta todavía no tiene una receta registrada.
+          </p>
+          <button *ngIf="role !== 'cocinero'" type="button"
+            (click)="nuevaReceta()"
+            class="mt-4 rounded-lg bg-[#8DC3ED] px-4 py-2 text-sm text-white">
+            + Crear receta
+          </button>
+        </div>
+      </ng-template>
+
+    </section>
+  </div>
+
+  <!-- FORMULARIO DE PRODUCTO -->
+  <section *ngIf="showForm"
+    class="rounded-xl border border-[#EADBD0] bg-white p-5 shadow-sm">
+
+    <div class="mb-5 flex items-center justify-between">
+      <h3 class="text-lg font-semibold">
+        {{form.id_producto ? 'Editar producto' : 'Registrar producto'}}
+      </h3>
+
+      <button type="button" (click)="showForm=false"
+        class="rounded-lg bg-[#F7EBE3] px-4 py-2 text-sm">
+        Cerrar
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardar()" class="grid gap-4 md:grid-cols-2">
+
+      <label class="block text-sm">
+        Nombre
+        <input name="nombre" [(ngModel)]="form.nombre" required
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+      </label>
+
+      <label class="block text-sm">
+        Precio
+        <input type="number" min="0" step="0.01" name="precio"
+          [(ngModel)]="form.precio" required
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+      </label>
+
+      <label class="block text-sm">
+        Etiqueta
+        <input name="etiqueta" [(ngModel)]="form.etiqueta"
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+      </label>
+
+      <label class="block text-sm">
+        Color del producto (HEX)
+        <div class="mt-2 flex items-center gap-3">
+          <input type="color" name="color_hex" [(ngModel)]="form.color_hex"
+            class="h-11 w-16 cursor-pointer rounded border border-[#EADBD0] bg-white p-1">
+          <input name="color_hex_text" [(ngModel)]="form.color_hex"
+            pattern="^#[0-9A-Fa-f]{6}$" maxlength="7" required
+            class="min-w-0 flex-1 rounded-lg border border-[#EADBD0] p-2.5">
+        </div>
+        <span class="mt-1 block text-xs text-[#A98B79]">Formato requerido: #RRGGBB</span>
+      </label>
+
+      <div class="block text-sm md:col-span-2">
+        Imagen del producto
+        <input type="file" accept="image/png,image/jpeg,image/webp"
+          (change)="seleccionarImagen($event)"
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] bg-white p-2.5">
+        <p class="mt-1 text-xs text-[#A98B79]">PNG, JPG o WEBP. Máximo 5 MB.</p>
+        <img *ngIf="imagePreview" [src]="imagePreview" alt="Vista previa del producto" [style.backgroundColor]="colorProducto(form.color_hex)"
+          class="mt-3 h-28 w-28 rounded-lg border border-[#EADBD0] bg-[#FAF6F2] object-contain p-2">
+      </div>
+
+      <label class="block text-sm md:col-span-2">
+        Descripción
+        <textarea name="descripcion" [(ngModel)]="form.descripcion" rows="3"
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5"></textarea>
+      </label>
+
+      <div class="md:col-span-2">
+        <button type="submit"
+          class="rounded-lg bg-[#805D49] px-5 py-2.5 text-sm text-white">
+          Guardar producto
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- FORMULARIO DE RECETA -->
+  <section *ngIf="showRecipeForm"
+    class="rounded-xl border border-[#EADBD0] bg-white p-5 shadow-sm">
+
+    <div class="mb-5 flex items-center justify-between">
+      <h3 class="text-lg font-semibold">
+        {{recipeForm.id_receta ? 'Editar receta' : 'Nueva receta'}}
+      </h3>
+
+      <button type="button" (click)="showRecipeForm=false"
+        class="rounded-lg bg-[#F7EBE3] px-4 py-2 text-sm">
+        Cerrar
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardarReceta()" class="space-y-4">
+
+      <div class="grid gap-4 md:grid-cols-3">
+
+        <label class="block text-sm">
+          Producto
+          <select name="id_producto" [(ngModel)]="recipeForm.id_producto" required
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+            <option *ngFor="let p of products" [ngValue]="p.id_producto">
+              {{p.nombre}}
+            </option>
+          </select>
+        </label>
+
+        <label class="block text-sm">
+          Nombre de receta
+          <input name="nombre" [(ngModel)]="recipeForm.nombre" required
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+        </label>
+
+        <label class="block text-sm">
+          Unidades por lote
+          <input type="number" min="1" name="unidades_por_lote"
+            [(ngModel)]="recipeForm.unidades_por_lote" required
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+        </label>
+      </div>
+
+      <label class="block text-sm">
+        Instrucciones
+        <textarea name="instrucciones" [(ngModel)]="recipeForm.instrucciones"
+          rows="4"
+          class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5"></textarea>
+      </label>
+
+      <h4 class="font-semibold">Ingredientes de la receta</h4>
+
+      <div *ngFor="let ing of recipeForm.ingredientes; let i=index"
+        class="grid items-end gap-3 rounded-lg bg-[#FAF6F2] p-3 md:grid-cols-4">
+
+        <label class="block text-sm">
+          Ingrediente
+          <select [name]="'ing'+i" [(ngModel)]="ing.id_ingrediente"
+            (ngModelChange)="cambiarIngredienteReceta(ing)"
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+            <option *ngFor="let x of ingredients" [ngValue]="x.id_ingrediente">
+              {{x.nombre}} (inventario en {{x.unidad}})
+            </option>
+          </select>
+        </label>
+
+        <label class="block text-sm">
+          Cantidad
+          <input type="number" min="0.001" step="0.001"
+            [name]="'qty'+i" [(ngModel)]="ing.cantidad"
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] p-2.5">
+        </label>
+
+        <label class="block text-sm">
+          Unidad
+          <input [name]="'unit'+i" [(ngModel)]="ing.unidad" readonly
+            class="mt-2 block w-full rounded-lg border border-[#EADBD0] bg-[#F7F2ED] p-2.5">
+          <span class="mt-1 block text-xs text-[#A98B79]">Unidad base del inventario</span>
+        </label>
+
+        <button type="button" (click)="recipeForm.ingredientes.splice(i,1)"
+          class="rounded-lg bg-[#F6D6DF] px-3 py-2.5 text-sm">
+          Quitar
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" (click)="agregarIngredienteReceta()"
+          class="rounded-lg bg-[#FFF0B8] px-4 py-2.5 text-sm">
+          + Agregar ingrediente
+        </button>
+
+        <button type="submit"
+          class="rounded-lg bg-[#805D49] px-5 py-2.5 text-sm text-white">
+          Guardar receta
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <p class="text-xs text-[#B99784]">
+    © 2026 BubbleCookies. Hecho con amor y un poquito de azúcar.
+  </p>
+
+</div>

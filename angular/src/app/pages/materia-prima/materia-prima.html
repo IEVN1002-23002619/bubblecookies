@@ -1,0 +1,47 @@
+<div class="page-heading">
+    <div>
+        <h2>Inventario de materia prima</h2>
+        <p>Registra ingredientes, unidad de control y niveles mínimos de inventario.</p>
+    </div><button class="button soft" (click)="load()">Actualizar datos</button> <button class="button primary"
+        (click)="nuevo()">＋ Nuevo ingrediente</button>
+</div>
+<p class="notice" *ngIf="message">{{message}}</p>
+<section class="panel">
+    <div class="panel-header"><input class="search-input" style="max-width:320px" placeholder="Buscar ingrediente..."
+            [(ngModel)]="search"><span class="badge yellow">{{low}} con stock bajo</span></div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ingrediente</th>
+                    <th>Cantidad disponible</th>
+                    <th>Unidad</th>
+                    <th>Stock mínimo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let x of filtered">
+                    <td class="strong">{{x.nombre}}</td>
+                    <td>{{x.cantidad}}</td>
+                    <td>{{x.unidad}}</td>
+                    <td>{{x.stock_minimo}}</td>
+                    <td><span class="badge" [class.yellow]="isLow(x)" [class.green]="!isLow(x)">{{isLow(x)?'Stock
+                            bajo':'Disponible'}}</span></td>
+                    <td><button class="text-button" (click)="editar(x)">Editar</button> <button class="text-button"
+                            (click)="eliminar(x)">Eliminar</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+<section class="panel" *ngIf="showForm">
+    <div class="panel-header">
+        <h2>{{form.id_ingrediente?'Editar ingrediente':'Registrar ingrediente'}}</h2><button class="button soft"
+            (click)="showForm=false">Cerrar</button>
+    </div>
+    <form class="field-grid" (ngSubmit)="guardar()"><label>Nombre<input name="nombre" [(ngModel)]="form.nombre" required></label><label>Unidad<select name="unidad" [(ngModel)]="form.unidad" required><option value="kg">Kilogramos (kg)</option><option value="pza">Piezas (pza)</option><option value="L">Litros (L)</option></select></label><label>Stock mínimo<input type="number" min="0" step="0.001" name="stock_minimo" [(ngModel)]="form.stock_minimo" required></label>
+        <div><button class="button primary">Guardar ingrediente</button></div>
+    </form>
+</section>
