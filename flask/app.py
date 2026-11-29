@@ -13,7 +13,16 @@ load_dotenv()
 from database import get_connection
 
 app = Flask(__name__)
-app.secret_key = os.getenv('FLASK_SECRET_KEY', 'bubblecookies-local-dev-session-key-change-before-deploy')
+is_production = os.getenv('APP_ENV', 'development').strip().lower() == 'production'
+secret_key = os.getenv('FLASK_SECRET_KEY')
+if is_production and not secret_key:
+    raise RuntimeError('Configura FLASK_SECRET_KEY antes de iniciar Flask en producción.')
+app.secret_key = secret_key or 'bubblecookies-local-dev-session-key-change-before-deploy'
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE=os.getenv('SESSION_COOKIE_SAMESITE', 'None' if is_production else 'Lax'),
+    SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', str(is_production)).strip().lower() in ('1', 'true', 'yes'),
+)
 
 cors_origins = os.getenv('CORS_ORIGINS')
 if cors_origins:

@@ -29,6 +29,8 @@ El proyecto incluye manifiesto, iconos BubbleCookies y Angular Service Worker. E
 
 La PWA conserva en caché el shell y los recursos estáticos. Las compras y el panel necesitan el API Flask y MySQL disponibles; el modo sin conexión no envía ni confirma pedidos.
 
+Para preparar el API y MySQL de producción en Railway, consulta [DEPLOY_RAILWAY.md](DEPLOY_RAILWAY.md). La base local y sus credenciales se migran por separado; no se incluyen en este repositorio.
+
 ## Reglas de pedidos e inventario
 
 - El catálogo acepta cualquier producto disponible en el catálogo sin filtrar por stock.

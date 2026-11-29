@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+venv
+node_modules
+angular/node_modules
+angular/dist
+angular/.angular
+flask/.env
+flask/.venv
+flask/uploads/*
+!flask/uploads/.gitkeep
+bubblecookies_db.sql
+*.log
+__pycache__
+*.py[cod]
