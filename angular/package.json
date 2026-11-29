@@ -7,7 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "start:pwa": "ng serve --configuration production"
+    "start:pwa": "ng serve --configuration production",
+    "build:pages": "ng build --configuration production --base-href /bubblecookies/"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
