@@ -32,6 +32,8 @@ jobs:
       - name: Compilar PWA para GitHub Pages
         working-directory: angular
         run: npm run build:pages
+      - name: Habilitar rutas de Angular en GitHub Pages
+        run: cp angular/dist/angular/browser/index.html angular/dist/angular/browser/404.html
       - name: Preparar GitHub Pages
         uses: actions/configure-pages@v5
       - name: Subir artefacto
