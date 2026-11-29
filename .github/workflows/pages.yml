@@ -26,7 +26,7 @@ jobs:
           node-version: 22
       - name: Configurar dirección del API
         env:
-          BUBBLECOOKIES_API_URL: ${{ vars.BUBBLECOOKIES_API_URL }}
+          BUBBLECOOKIES_API_URL: ${{ vars.BUBBLECOOKIES_API_URL || 'https://bubblecookies-api-production.up.railway.app/api' }}
         run: node -e "const fs=require('node:fs'); const url=process.env.BUBBLECOOKIES_API_URL || ''; fs.writeFileSync('angular/public/api-config.js', 'window.BUBBLECOOKIES_API_URL = ' + JSON.stringify(url) + ';\\n');"
       - name: Usar npm compatible con el lockfile
         run: npm install --global npm@11.19.0
