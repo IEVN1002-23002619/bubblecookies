@@ -3,8 +3,8 @@
   "short_name": "BubbleCookies",
   "description": "Tienda y gestión de BubbleCookies",
   "display": "standalone",
-  "scope": "/",
-  "start_url": "/catalogo",
+  "scope": "./",
+  "start_url": "./catalogo",
   "background_color": "#fff9f1",
   "theme_color": "#8cc0eb",
   "icons": [
