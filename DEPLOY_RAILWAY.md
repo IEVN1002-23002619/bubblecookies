@@ -29,6 +29,6 @@ MYSQL_DATABASE=${{MySQL.MYSQLDATABASE}}
 
 ## Migración de la base local
 
-El archivo `bubblecookies_db.sql` contiene datos locales y está excluido del repositorio. No lo subas a GitHub. Si quieres conservar clientes, pedidos, cuentas e inventario, importa la copia directamente a la base MySQL de Railway usando una conexión protegida y el dominio TCP temporal. Desactiva el acceso TCP público de MySQL al terminar la importación.
+El archivo `bubblecookies_db.sql` contiene datos locales y está excluido del repositorio. No lo subas a GitHub. Para conservar clientes, pedidos, cuentas e inventario, impórtalo directamente a la base MySQL de Railway usando una conexión protegida y el dominio TCP temporal. Después aplica, en este orden, `MIGRACION_METODO_PAGO.sql` y `MIGRACION_PEDIDOS_STOCK.sql`; la copia local actual aún no contiene esas dos columnas. Desactiva el acceso TCP público de MySQL al terminar la importación y las migraciones.
 
 Antes de exponer el API, cambia las contraseñas iniciales de administrador, cocina y marketing; las credenciales demo anteriores aparecen en el historial público del repositorio. El API de producción exige `FLASK_SECRET_KEY` y usa cookies `Secure`/`SameSite=None` para el login desde GitHub Pages.
